@@ -1,15 +1,21 @@
-name = "hitman-api"
+name = "hitman"
 main = "src/index.ts"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
+routes = [{ pattern = "hitman.jacoblevy.co.uk", custom_domain = true }]
 
 [observability]
 enabled = true
 
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "hitman-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "bdb5a92c-f2dc-4047-a40c-52d8cde0f633"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
@@ -23,7 +29,7 @@ bindings = [
 
 [[migrations]]
 tag = "v1"
-new_classes = ["GroupRoom"]
+new_sqlite_classes = ["GroupRoom"]
 
 [triggers]
 crons = ["*/5 * * * *"]

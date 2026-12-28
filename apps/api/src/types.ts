@@ -5,6 +5,7 @@ export interface Env {
   APP_NAME: string;
   INTERNAL_SECRET: string;
   WEB_ORIGIN?: string;
+  ASSETS: Fetcher;
 }
 
 export type GameModeId =

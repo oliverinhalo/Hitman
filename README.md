@@ -58,7 +58,7 @@ The repository includes GitHub Actions:
 
 - `Verify HITMAN` runs on pull requests and pushes.
 - `Deploy HITMAN API` deploys the Worker, creates/reuses the D1 database and R2 bucket, applies migrations, and deploys the API on every `main` push that changes `apps/api`.
-- Cloudflare Pages deploys the frontend from the connected GitHub repository.
+- The Worker deployment serves the frontend at the custom domain and the workflow also publishes a Pages mirror.
 
 In the Pages project, use:
 

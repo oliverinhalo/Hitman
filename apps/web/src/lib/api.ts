@@ -1,4 +1,5 @@
-export const API_BASE = import.meta.env.VITE_API_URL || '';
+export const API_BASE =
+  import.meta.env.VITE_API_URL || 'https://hitman.jacobelilevy.workers.dev';
 
 export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);

@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "apps/api/**"
+      - "apps/web/**"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/deploy-worker.yml"
@@ -27,6 +28,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Build frontend assets for the Worker
+        run: npm run build --workspace=apps/web
 
       # The first successful run creates the D1/R2 resources. Later runs reuse
       # them by name, so no resource IDs need to be committed to the repository.
@@ -34,21 +37,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          export WRANGLER_HIDE_BANNER=true
-          DB_ID="$(npx wrangler d1 list --json | node -e '
-            let s=""; process.stdin.on("data", d => s += d).on("end", () => {
-              const rows = JSON.parse(s);
-              const db = rows.find(x => x.name === "hitman-db");
-              process.stdout.write(db?.uuid || db?.database_id || "");
-            });
-          ')"
+          DB_ID="$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database" |
+            jq -r '.result[] | select(.name == "hitman-db") | .uuid' | head -n1)"
           if [[ -z "$DB_ID" ]]; then
-            DB_ID="$(npx wrangler d1 create hitman-db --json | node -e '
-              let s=""; process.stdin.on("data", d => s += d).on("end", () => {
-                const x = JSON.parse(s);
-                process.stdout.write(x.uuid || x.database_id || x.result?.uuid || "");
-              });
-            ')"
+            DB_ID="$(curl -fsS -X POST \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              --data '{"name":"hitman-db"}' \
+              "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/d1/database" |
+              jq -r '.result.uuid')"
           fi
           test -n "$DB_ID"
           sed -i "s/REPLACE_WITH_D1_DATABASE_ID/$DB_ID/" apps/api/wrangler.toml
@@ -62,3 +60,6 @@ jobs:
 
       - name: Deploy Worker
         run: npx wrangler deploy --config apps/api/wrangler.toml
+
+      - name: Deploy Pages mirror
+        run: npx wrangler pages deploy apps/web/dist --project-name=hitman --branch=main

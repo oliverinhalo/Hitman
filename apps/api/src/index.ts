@@ -23,6 +23,7 @@ app.use(
         origin === 'capacitor://localhost' ||
         origin === 'ionic://localhost' ||
         origin === 'https://hitman.pages.dev' ||
+        origin === 'https://hitman.jacoblevy.co.uk' ||
         origin.endsWith('.hitman.pages.dev')
       ) {
         return origin;
@@ -57,7 +58,13 @@ app.onError((err, c) => {
 });
 
 export default {
-  fetch: app.fetch,
+  async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+    const pathname = new URL(request.url).pathname;
+    if (!pathname.startsWith('/api/') && pathname !== '/api' && env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return app.fetch(request, env, ctx);
+  },
   async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext) {
     ctx.waitUntil(settleRounds(env, Date.now()));
   },
