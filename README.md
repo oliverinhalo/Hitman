@@ -72,7 +72,7 @@ VITE_API_URL=http://localhost:8787 npm run dev
 
 ## Android app
 
-The Android app is a native Capacitor shell around the live web client. It uses the same production URL, so gameplay fixes reach installed apps without waiting for a new APK.
+The Android app is a native Capacitor shell around the live web client. It loads `https://hitman.jacoblevy.co.uk` directly, so gameplay and UI fixes reach installed apps automatically without waiting for a new APK. Native Android changes still require a new APK.
 
 Download the latest APK from:
 
