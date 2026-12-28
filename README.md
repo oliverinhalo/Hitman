@@ -26,6 +26,7 @@ The custom domain is served by a Cloudflare Worker that serves both the API and 
 - Persistent scores, streaks, round history and leaderboards.
 - Modes: Hitman, Terrorists vs Counter-Terrorists, Hostage, Ghost Protocol and Most Wanted.
 - Responsive web client and Capacitor Android/iOS shell.
+- Android APK releases are built by GitHub Actions and attached to every `main` release.
 
 ## Deployment
 
@@ -69,7 +70,13 @@ In another terminal, start the web app:
 VITE_API_URL=http://localhost:8787 npm run dev
 ```
 
-## Mobile builds
+## Android app
+
+The Android app is a native Capacitor shell around the live web client. It uses the same production URL, so gameplay fixes reach installed apps without waiting for a new APK.
+
+Download the latest APK from:
+
+https://github.com/oliverinhalo/Hitman/releases/latest
 
 The web client is shared with the Capacitor shell:
 
