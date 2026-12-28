@@ -52,3 +52,108 @@ html[data-theme="dark"] .leader-row.top-rank { background: #302522; }
 html[data-theme="dark"] .safety-note { background: #29372c; color: #b7d8bc; }
 html[data-theme="dark"] .empty-state { border-color: #4a4e49; }
 .custom-area-fields { border: 1px solid var(--line); padding: 0 12px 10px; margin: 3px 0 16px; }
+
+/* Portrait phones: the app is designed for one-handed operation. */
+@media (max-width: 760px) {
+  html, body, #root { min-width: 0; width: 100%; overflow-x: hidden; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  .app-shell { display: block; min-height: 100dvh; }
+  .sidebar {
+    position: fixed;
+    z-index: 40;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(62px + env(safe-area-inset-bottom));
+    padding: 5px 5px env(safe-area-inset-bottom);
+    background: var(--paper2);
+    border: 0;
+    border-top: 1px solid var(--line);
+    display: block;
+  }
+  .sidebar .brand, .sidebar .side-kicker, .sidebar .group-list,
+  .sidebar .sidebar-rule, .sidebar .sidebar-bottom { display: none; }
+  .sidebar nav { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; }
+  .sidebar .nav-item { justify-content: center; flex-direction: column; gap: 3px; padding: 5px 2px; font-size: 9px; text-align: center; }
+  .sidebar .nav-item svg { width: 19px; height: 19px; }
+  .sidebar .nav-count { position: absolute; margin: -20px 0 0 19px; padding: 1px 4px; }
+  .main-content { width: 100%; padding-bottom: 70px; }
+  .topbar { height: 57px; padding: 0 15px; position: sticky; top: 0; z-index: 25; background: var(--paper); }
+  .mobile-brand { display: flex; align-items: center; gap: 8px; font: 700 14px 'Space Grotesk'; letter-spacing: .1em; }
+  .mobile-brand .brand-mark { width: 23px; height: 23px; font-size: 12px; }
+  .breadcrumb { display: none; }
+  .top-actions { gap: 3px; }
+  .connection, .mobile-menu { display: none; }
+  .icon-btn { width: 38px; height: 38px; }
+  .page { width: 100%; max-width: none; padding: 25px 15px 28px; }
+  .hero { display: block; min-height: 0; border: 0; }
+  .hero h1 { font-size: 42px; margin: 15px 0; }
+  .hero-copy { font-size: 13px; line-height: 1.55; }
+  .hero-actions { gap: 8px; margin-top: 20px; }
+  .hero-actions .btn { flex: 1; }
+  .hero-art { min-height: 190px; margin: 25px 0 0; }
+  .section-head { margin: 30px 0 15px; }
+  .section-head h2 { font-size: 22px; }
+  .dashboard-grid, .play-grid, .review-layout, .settings-grid { display: block; }
+  .operation-card, .intel-panel, .review-side, .settings-section { margin-bottom: 14px; }
+  .side-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 14px; }
+  .stat-card { padding: 13px 10px; min-width: 0; }
+  .stat-card strong { font-size: 22px; }
+  .stat-card small { font-size: 9px; }
+  .card-top { padding: 17px 15px 14px; }
+  .card-top h3 { font-size: 18px; }
+  .operation-map { height: 175px; }
+  .operation-footer { padding: 13px 14px; gap: 10px; }
+  .operation-footer .btn { white-space: nowrap; }
+  .mode-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode-card { min-height: 145px; padding: 13px; }
+  .mode-icon { margin: 12px 0 8px; }
+  .mode-card h3 { font-size: 14px; }
+  .mode-card p { font-size: 10px; }
+  .play-head, .page-title { display: block; margin-bottom: 20px; }
+  .play-head h1, .page-title h1 { font-size: 31px; margin: 8px 0 5px; }
+  .play-head-actions { margin-top: 14px; justify-content: space-between; }
+  .live-map-panel { margin-bottom: 14px; }
+  .panel-head { padding: 15px; }
+  .panel-head h2 { font-size: 18px; }
+  .field-map { height: 330px; }
+  .intel-card { padding: 15px; }
+  .review-summary { grid-template-columns: repeat(3, 1fr); padding: 14px 9px; }
+  .review-summary div { padding-left: 8px; }
+  .review-summary strong { font-size: 21px; }
+  .review-summary span { font-size: 8px; }
+  .submission-row { gap: 8px; padding: 9px; }
+  .submission-info strong { font-size: 11px; }
+  .submission-row .status-badge { display: none; }
+  .review-placeholder { height: 250px; }
+  .leaderboard { overflow-x: auto; }
+  .leader-head, .leader-row { min-width: 640px; grid-template-columns: 55px 1fr 60px 80px 70px 80px; padding: 0 12px; gap: 8px; }
+  .settings-section { padding: 17px 15px; min-height: 0; }
+  .setting-title { margin-bottom: 18px; }
+  .settings-section .btn { width: 100%; }
+  .invite-box strong { font-size: 21px; }
+  .modal-backdrop { align-items: flex-end; padding: 0; }
+  .modal { width: 100%; max-height: 92dvh; overflow-y: auto; border-radius: 12px 12px 0 0; padding: 19px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .modal-head { margin-bottom: 14px; }
+  .modal h2 { font-size: 20px; }
+  .field { min-height: 45px; font-size: 16px; }
+  .btn { min-height: 44px; }
+  .toast { left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); justify-content: center; }
+  .auth-shell { display: block; min-height: 100dvh; }
+  .auth-visual { display: none; }
+  .auth-form { min-height: 100dvh; padding: 28px 20px calc(28px + env(safe-area-inset-bottom)); align-items: flex-start; }
+  .auth-form-inner { width: 100%; max-width: 430px; margin: auto; }
+  .auth-form h1 { font-size: 35px; margin-top: 18px; }
+  .auth-intro { margin-bottom: 22px; }
+  .auth-form .field-label { margin: 14px 0; }
+  .auth-btn { margin-top: 14px; }
+  .auth-foot { margin-top: 27px; line-height: 1.4; }
+}
+
+@media (min-width: 761px) and (max-width: 1050px) {
+  .sidebar { width: 190px; }
+  .topbar { padding: 0 24px; }
+  .page { padding-left: 25px; padding-right: 25px; }
+  .play-grid { grid-template-columns: minmax(0, 1fr) 285px; }
+}
