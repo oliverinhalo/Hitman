@@ -16,7 +16,8 @@ const createGroupSchema = z.object({
   areaName: z.string().trim().min(1).max(60).default('Manchester'),
   areaCenterLat: z.number().min(-90).max(90).optional(),
   areaCenterLng: z.number().min(-180).max(180).optional(),
-  areaRadiusM: z.number().int().min(500).max(100_000).optional(),
+  areaRadiusM: z.number().int().min(500).max(2_000_000).optional(),
+  areaPolygon: z.array(z.tuple([z.number(), z.number()])).min(3).max(100).nullable().optional(),
   locationIntervalS: z.number().int().min(5).max(300).default(5),
   dayStartHour: z.number().int().min(0).max(23).default(0),
 });
@@ -68,7 +69,10 @@ groupRoutes.get('/', async (c) => {
         inviteCode: r.invite_code,
         mode: r.mode,
         areaName: r.area_name,
+        areaCenterLat: r.area_center_lat,
+        areaCenterLng: r.area_center_lng,
         areaRadiusM: r.area_radius_m,
+        areaPolygon: r.area_polygon_json ? JSON.parse(r.area_polygon_json) : null,
         memberCount: r.member_count,
         role: r.role,
         roundId: round.id,
@@ -100,8 +104,8 @@ groupRoutes.post('/', async (c) => {
 
   await c.env.DB.prepare(
     `INSERT INTO groups (id, name, invite_code, mode, area_name, area_center_lat, area_center_lng,
-                         area_radius_m, location_interval_s, day_start_hour, created_by, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                         area_radius_m, area_polygon_json, location_interval_s, day_start_hour, created_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       id,
@@ -110,8 +114,9 @@ groupRoutes.post('/', async (c) => {
       input.mode,
       input.areaName,
       input.areaCenterLat ?? preset?.lat ?? 53.4808,
-      input.areaCenterLng ?? preset?.lng ?? -2.2426,
+       input.areaCenterLng ?? preset?.lng ?? -2.2426,
        input.areaRadiusM ?? preset?.radius_m ?? 12000,
+       input.areaPolygon ? JSON.stringify(input.areaPolygon) : null,
       input.locationIntervalS,
       input.dayStartHour,
       user.id,
@@ -178,6 +183,7 @@ groupRoutes.get('/:id', async (c) => {
       areaCenterLat: group.area_center_lat,
       areaCenterLng: group.area_center_lng,
       areaRadiusM: group.area_radius_m,
+      areaPolygon: group.area_polygon_json ? JSON.parse(group.area_polygon_json) : null,
       locationIntervalS: Math.max(MODES[group.mode].locationIntervalOverride ?? 5, group.location_interval_s),
       verificationRadiusM: group.verification_radius_m,
       catchRadiusM: group.catch_radius_m,
@@ -231,6 +237,7 @@ groupRoutes.patch('/:id', async (c) => {
     mode: input.mode,
     area_name: input.areaName,
      area_radius_m: input.areaRadiusM,
+     area_polygon_json: input.areaPolygon === undefined ? undefined : input.areaPolygon ? JSON.stringify(input.areaPolygon) : null,
     location_interval_s: input.locationIntervalS,
     day_start_hour: input.dayStartHour,
     verification_radius_m: input.verificationRadiusM,
@@ -260,6 +267,15 @@ groupRoutes.patch('/:id', async (c) => {
   await c.env.DB.prepare(`UPDATE groups SET ${fields.join(', ')} WHERE id = ?`)
     .bind(...values, groupId)
     .run();
+  return c.json({ ok: true });
+});
+
+groupRoutes.delete('/:id', async (c) => {
+  const groupId = c.req.param('id');
+  const auth = await requireMembership(c, groupId);
+  if (!auth.ok) return auth.response;
+  if (auth.membership.role !== 'owner') return c.json({ error: 'Owner only' }, 403);
+  await c.env.DB.prepare('DELETE FROM groups WHERE id = ?').bind(groupId).run();
   return c.json({ ok: true });
 });
 

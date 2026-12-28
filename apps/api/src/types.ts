@@ -41,6 +41,7 @@ export interface GroupRow {
   area_center_lat: number;
   area_center_lng: number;
   area_radius_m: number;
+  area_polygon_json: string | null;
   location_interval_s: number;
   verification_radius_m: number;
   catch_radius_m: number;

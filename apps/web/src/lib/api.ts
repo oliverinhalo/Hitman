@@ -13,7 +13,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export type User = { id: string; handle: string; avatarColor: string; createdAt?: number };
-export type Group = { id: string; name: string; inviteCode: string; mode: string; areaName: string; areaRadiusM: number; locationIntervalS: number; verificationRadiusM: number; catchRadiusM: number };
+export type Group = { id: string; name: string; inviteCode: string; mode: string; areaName: string; areaCenterLat?: number; areaCenterLng?: number; areaRadiusM: number; areaPolygon?: Array<[number, number]> | null; locationIntervalS: number; verificationRadiusM: number; catchRadiusM: number };
 export type Mode = { id: string; name: string; subtitle: string; description: string; tag: string; rules: string[]; targetCount: number; photoPoints: number; survivalPoints: number };
 
 export const fmtDistance = (m: number) => m >= 1000 ? `${(m / 1000).toFixed(1)}km` : `${Math.round(m)}m`;

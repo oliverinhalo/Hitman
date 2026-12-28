@@ -68,6 +68,14 @@ export function classifyPosition(
     group.area_center_lat,
     group.area_center_lng,
   );
+  if (group.area_polygon_json) {
+    try {
+      const polygon = JSON.parse(group.area_polygon_json) as Array<[number, number]>;
+      if (polygon.length >= 3) return pointInPolygon(lat, lng, polygon) ? 'inside' : 'outside';
+    } catch {
+      // Fall back to the circular area if an old or malformed polygon exists.
+    }
+  }
   return distanceFromCenter <= group.area_radius_m ? 'inside' : 'outside';
 }
 
