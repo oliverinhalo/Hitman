@@ -35,14 +35,14 @@ function App({ user, onLogout }: AppProps) {
   }, [darkMode]);
 
   const refresh = async () => {
-    try { const data = await api<{ groups: GroupSummary[] }>('/groups'); setGroups(data.groups); if (!activeGroup && data.groups[0]) setActiveGroup(data.groups[0]); }
+    try { const data = await api<{ groups: GroupSummary[] }>('/groups'); setGroups(data.groups); if (!activeGroup && data.groups[0]) setActiveGroup(data.groups[0]); return data.groups; }
     catch (e) { setToast((e as Error).message); }
   };
   useEffect(() => { refresh(); api<{ modes: Mode[] }>('/modes').then(d => setModeList(d.modes)).catch(() => {}); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 4200); return () => clearTimeout(t); }, [toast]);
 
   const navigate = (next: Screen) => setScreen(next);
-  const handleCreated = async (id: string) => { await refresh(); const g = groups.find(x => x.id === id); if (g) setActiveGroup(g); setShowCreate(false); setScreen('play'); };
+  const handleCreated = async (id: string) => { const refreshed = await refresh(); const g = refreshed?.find(x => x.id === id); if (g) setActiveGroup(g); setShowCreate(false); setScreen('play'); };
   return <div className="app-shell">
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark">H</span><span>HITMAN</span><span className="brand-dot" /></div>

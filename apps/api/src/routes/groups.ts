@@ -65,6 +65,7 @@ groupRoutes.get('/', async (c) => {
       return {
         id: r.id,
         name: r.name,
+        inviteCode: r.invite_code,
         mode: r.mode,
         areaName: r.area_name,
         areaRadiusM: r.area_radius_m,
