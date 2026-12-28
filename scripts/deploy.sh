@@ -4,16 +4,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-if [[ -z "${D1_DATABASE_ID:-}" ]]; then
-  echo "Set D1_DATABASE_ID to the Cloudflare D1 database ID first."
+npm run build --workspace=apps/web
+
+if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+  echo "Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, or use GitHub Actions."
   exit 1
 fi
 
-sed -i "s/REPLACE_WITH_D1_DATABASE_ID/${D1_DATABASE_ID}/" apps/api/wrangler.toml
-
 npm run db:migrate:remote --workspace=apps/api
-npx wrangler r2 bucket create hitman-photos 2>/dev/null || true
-npx wrangler secret put INTERNAL_SECRET --config apps/api/wrangler.toml <<< "${INTERNAL_SECRET:?Set INTERNAL_SECRET}"
-npx wrangler deploy --config apps/api/wrangler.toml
-npm run build --workspace=apps/web
-npx wrangler pages deploy apps/web/dist --project-name="${PAGES_PROJECT_NAME:-hitman}"
+npx wrangler deploy --config apps/api/wrangler.toml \
+  --var "INTERNAL_SECRET:${INTERNAL_SECRET_RUNTIME:-$(openssl rand -hex 32)}"
+npx wrangler pages deploy apps/web/dist --project-name="${PAGES_PROJECT_NAME:-hitman}" --branch=main

@@ -1,0 +1,2 @@
+# Copy this file to .dev.vars for local Durable Object realtime updates.
+INTERNAL_SECRET=local-development-secret

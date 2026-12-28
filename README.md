@@ -1,84 +1,88 @@
 # HITMAN
 
-HITMAN is a location-based social deduction game for groups of friends. Each day, eligible players inside the configured play area are assigned roles. Hunters try to capture a verified photo of a target; targets can catch hunters. At the end of the round, the target verifies the circled photos.
+HITMAN is a live, location-based social deduction game for consenting groups of friends.
 
-The web app is a responsive PWA-style client. The API is a Cloudflare Worker using D1, R2 and Durable Objects. The same API is ready to be wrapped with Capacitor for Android and iOS.
+Each day, players inside the configured play area are assigned roles. Hunters try to take a photo of the target without being caught. The server checks the play area, exclude zones, GPS accuracy, target recency and distance. At the end of the round, the target reviews the circled photos and confirms whether they are in the image.
 
-## Stack
+## Live
 
-- React + Vite frontend, deployed to Cloudflare Pages.
-- Hono TypeScript Worker API.
-- Cloudflare D1 for accounts, groups, rounds, submissions, catches and stats.
-- Cloudflare R2 for private photo storage.
-- Durable Objects for group live-location WebSockets.
-- Cron trigger for round settlement.
+- **Web app:** https://hitman.jacoblevy.co.uk/
+- **Pages mirror:** https://hitman-519.pages.dev/
+- **API health:** https://hitman.jacobelilevy.workers.dev/api/health
+- **Releases:** https://github.com/oliverinhalo/Hitman/releases
+
+The custom domain is served by a Cloudflare Worker that serves both the API and the built frontend. Cloudflare Pages receives a mirror deployment on every successful `main` deployment.
+
+## Included
+
+- Account registration and login.
+- Friend groups with invite codes.
+- Live GPS location rooms over Durable Objects.
+- Configurable play area: Manchester, Sale, London, Birmingham, Leeds, small town or custom radius.
+- Circle and polygon exclude zones, such as schools.
+- GPS-verified photo submissions within the configured radius.
+- Target photo review and approval/rejection.
+- Catch mechanics with GPS range checks.
+- Persistent scores, streaks, round history and leaderboards.
+- Modes: Hitman, Terrorists vs Counter-Terrorists, Hostage, Ghost Protocol and Most Wanted.
+- Responsive web client and Capacitor Android/iOS shell.
+
+## Deployment
+
+Push to `main`. GitHub Actions automatically:
+
+1. Runs API and frontend TypeScript checks.
+2. Builds the frontend.
+3. Finds or creates the D1 database and R2 bucket.
+4. Applies D1 migrations.
+5. Deploys the Worker, Durable Object and bundled frontend.
+6. Publishes the same frontend bundle to Pages.
+
+Required GitHub repository secrets:
+
+```text
+CLOUDFLARE_ACCOUNT_ID
+CLOUDFLARE_API_TOKEN
+```
+
+The API token needs permission to manage Workers, D1, R2 and Pages. No database ID, R2 access key or runtime secret belongs in the repository. The workflow generates the runtime internal secret during deployment.
 
 ## Local development
 
 ```bash
-cd /absolute/path/to/Hitman
-npm install
+git clone https://github.com/oliverinhalo/Hitman.git
+cd Hitman
+npm ci
+cp apps/api/.dev.vars.example apps/api/.dev.vars
 npm run db:migrate
+```
+
+Start the API:
+
+```bash
 npm run dev:api
 ```
 
-In another shell:
+In another terminal, start the web app:
 
 ```bash
-cd /absolute/path/to/Hitman
 VITE_API_URL=http://localhost:8787 npm run dev
 ```
 
-Set `INTERNAL_SECRET` in `apps/api/wrangler.toml` for local Durable Object calls. Do not use the example value in production.
+## Mobile builds
 
-## Cloudflare setup
-
-Create the resources:
+The web client is shared with the Capacitor shell:
 
 ```bash
-npx wrangler d1 create hitman-db
-npx wrangler r2 bucket create hitman-photos
-npx wrangler pages project create hitman
+npm run build:mobile
+npx cap add android --workspace=apps/mobile
+npx cap add ios --workspace=apps/mobile
+npx cap open android --workspace=apps/mobile
+npx cap open ios --workspace=apps/mobile
 ```
 
-Copy the D1 database ID into `apps/api/wrangler.toml`, set a random internal secret, then deploy:
+Android Studio is required for Android APK/AAB builds. Xcode is required for iOS builds.
 
-```bash
-export D1_DATABASE_ID="your-d1-id"
-export INTERNAL_SECRET="$(openssl rand -hex 32)"
-export PAGES_PROJECT_NAME="hitman"
-npm run deploy
-```
+## Safety
 
-For production, set `VITE_API_URL` to the deployed Worker URL when building Pages, or put Pages and the Worker behind the same custom domain.
-
-## GitHub / Cloudflare CI
-
-The repository includes GitHub Actions:
-
-- `Verify HITMAN` runs on pull requests and pushes.
-- `Deploy HITMAN API` deploys the Worker, creates/reuses the D1 database and R2 bucket, applies migrations, and deploys the API on every `main` push that changes `apps/api`.
-- The Worker deployment serves the frontend at the custom domain and the workflow also publishes a Pages mirror.
-
-In the Pages project, use:
-
-```text
-Root directory: /
-Build command: npm run build --workspace=apps/web
-Build output directory: apps/web/dist
-Node version: 24
-```
-
-The Worker workflow requires two GitHub repository secrets: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs Workers Scripts, D1, R2 and Pages permissions. The workflow generates an internal runtime secret automatically; it is never stored in GitHub or the repository.
-
-## Game modes
-
-- **Hitman** — one target, everyone else hunts.
-- **Terrorists vs Counter-Terrorists** — team protection and elimination.
-- **Hostage** — protectors versus interceptors.
-- **Ghost Protocol** — delayed target signal and higher stakes.
-- **Most Wanted** — three simultaneous targets.
-
-## Safety and trust model
-
-Location is only shared within a current group and active round. The server checks play-area membership, exclude zones, GPS accuracy, target recency and distance before accepting a photo or catch. Photos are private R2 objects and only visible to the submitting hunter, the target, or the group owner. The app should only be used by consenting adults or with appropriate guardian supervision; it is not designed for stalking or real-world pursuit of unwilling people.
+Use HITMAN only with people who have explicitly agreed to participate. It is designed for consenting game groups, not for tracking or pursuing unwilling people. Location is only shared within the current group and active round. Photos are private R2 objects and are only visible to the submitting hunter, the target and the group owner.
