@@ -48,9 +48,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v1.0.${{ github.run_number }}
         run: |
-          gh release create "$TAG" HITMAN.apk \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$GITHUB_SHA" \
-            --title "HITMAN ${TAG#v}" \
-            --latest \
-            --notes "Install HITMAN on Android. The app opens the live HITMAN operation at https://hitman.jacoblevy.co.uk/."
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" HITMAN.apk --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" HITMAN.apk \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "HITMAN ${TAG#v}" \
+              --latest \
+              --notes "Install HITMAN on Android. The app opens the live HITMAN operation at https://hitman.jacoblevy.co.uk/."
+          fi
