@@ -191,3 +191,4 @@ html[data-theme="dark"] .leaflet-control-attribution { background: rgba(32,35,33
 .osm-live-map { background: #d9e2e4; }
 .osm-map-canvas { position: absolute; inset: 0; }
 .osm-live-map .map-bottom { z-index: 500; }
+.section-note { font: 10px 'DM Mono'; color: var(--muted); text-transform: uppercase; }
