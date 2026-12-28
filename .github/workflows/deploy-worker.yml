@@ -55,11 +55,15 @@ jobs:
       - name: Apply D1 migrations
         run: npx wrangler d1 migrations apply hitman-db --remote --config apps/api/wrangler.toml
 
-      - name: Generate Worker internal secret
-        run: openssl rand -hex 32 | npx wrangler secret put INTERNAL_SECRET --config apps/api/wrangler.toml
-
       - name: Deploy Worker
-        run: npx wrangler deploy --config apps/api/wrangler.toml
+        env:
+          INTERNAL_SECRET_RUNTIME: ${{ secrets.INTERNAL_SECRET_RUNTIME || 'ci-generated-runtime-secret' }}
+        run: |
+          SECRET="${INTERNAL_SECRET_RUNTIME}"
+          if [[ "$SECRET" == "ci-generated-runtime-secret" ]]; then
+            SECRET="$(openssl rand -hex 32)"
+          fi
+          npx wrangler deploy --config apps/api/wrangler.toml --var "INTERNAL_SECRET:${SECRET}"
 
       - name: Deploy Pages mirror
         run: npx wrangler pages deploy apps/web/dist --project-name=hitman --branch=main

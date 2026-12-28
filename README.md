@@ -69,7 +69,7 @@ Build output directory: apps/web/dist
 Node version: 24
 ```
 
-The Worker workflow requires two GitHub repository secrets: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs Workers Scripts, D1, R2 and Pages permissions. The workflow generates and rotates `INTERNAL_SECRET` automatically; it is never stored in GitHub or the repository.
+The Worker workflow requires two GitHub repository secrets: `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs Workers Scripts, D1, R2 and Pages permissions. The workflow generates an internal runtime secret automatically; it is never stored in GitHub or the repository.
 
 ## Game modes
 

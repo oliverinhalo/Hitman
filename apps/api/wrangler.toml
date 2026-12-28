@@ -37,5 +37,3 @@ crons = ["*/5 * * * *"]
 [vars]
 APP_NAME = "HITMAN"
 WEB_ORIGIN = "https://hitman.pages.dev"
-# Replace with a secret before deploying: `wrangler secret put INTERNAL_SECRET`
-INTERNAL_SECRET = "dev-only-internal-secret-change-me"
