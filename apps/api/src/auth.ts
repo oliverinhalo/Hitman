@@ -2,7 +2,8 @@ import { createMiddleware } from 'hono/factory';
 import type { Context } from 'hono';
 import type { Env, UserRow } from './types';
 
-const PBKDF2_ITERATIONS = 310_000;
+// Cloudflare Workers WebCrypto currently caps PBKDF2 iterations at 100,000.
+const PBKDF2_ITERATIONS = 100_000;
 const COOKIE_NAME = 'hitman_session';
 const SESSION_TTL_MS = 30 * 86_400_000;
 
