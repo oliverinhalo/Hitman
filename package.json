@@ -1,0 +1,24 @@
+{
+  "name": "hitman",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A location-based social deduction game for groups of friends.",
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/web",
+    "dev:api": "npm run dev --workspace=apps/api",
+    "build": "npm run build --workspace=apps/web && npm run check --workspace=apps/api",
+    "build:mobile": "npm run build --workspace=apps/web && npm run sync --workspace=apps/mobile",
+    "check": "npm run check --workspace=apps/api && npm run check --workspace=apps/web",
+    "deploy": "bash scripts/deploy.sh",
+    "db:migrate": "npm run db:migrate --workspace=apps/api",
+    "db:migrate:remote": "npm run db:migrate:remote --workspace=apps/api"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.40.0"
+  }
+}

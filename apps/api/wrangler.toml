@@ -1,0 +1,35 @@
+name = "hitman-api"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "hitman-db"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "hitman-photos"
+
+[durable_objects]
+bindings = [
+  { name = "GROUP_ROOM", class_name = "GroupRoom" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["GroupRoom"]
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+APP_NAME = "HITMAN"
+WEB_ORIGIN = "https://hitman.pages.dev"
+# Replace with a secret before deploying: `wrangler secret put INTERNAL_SECRET`
+INTERNAL_SECRET = "dev-only-internal-secret-change-me"
