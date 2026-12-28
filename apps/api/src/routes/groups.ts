@@ -16,7 +16,7 @@ const createGroupSchema = z.object({
   areaName: z.string().trim().min(1).max(60).default('Manchester'),
   areaCenterLat: z.number().min(-90).max(90).optional(),
   areaCenterLng: z.number().min(-180).max(180).optional(),
-  areaRadiusM: z.number().int().min(500).max(100_000).default(12000),
+  areaRadiusM: z.number().int().min(500).max(100_000).optional(),
   locationIntervalS: z.number().int().min(5).max(300).default(5),
   dayStartHour: z.number().int().min(0).max(23).default(0),
 });
@@ -110,7 +110,7 @@ groupRoutes.post('/', async (c) => {
       input.areaName,
       input.areaCenterLat ?? preset?.lat ?? 53.4808,
       input.areaCenterLng ?? preset?.lng ?? -2.2426,
-      input.areaRadiusM,
+       input.areaRadiusM ?? preset?.radius_m ?? 12000,
       input.locationIntervalS,
       input.dayStartHour,
       user.id,
@@ -229,7 +229,7 @@ groupRoutes.patch('/:id', async (c) => {
     name: input.name,
     mode: input.mode,
     area_name: input.areaName,
-    area_radius_m: input.areaRadiusM,
+     area_radius_m: input.areaRadiusM,
     location_interval_s: input.locationIntervalS,
     day_start_hour: input.dayStartHour,
     verification_radius_m: input.verificationRadiusM,
@@ -241,11 +241,18 @@ groupRoutes.patch('/:id', async (c) => {
       values.push(value as string | number);
     }
   }
-  if (input.areaName) {
+  if (input.areaCenterLat !== undefined && input.areaCenterLng !== undefined) {
+    fields.push('area_center_lat = ?', 'area_center_lng = ?');
+    values.push(input.areaCenterLat, input.areaCenterLng);
+  } else if (input.areaName) {
     const preset = AREA_PRESETS.find((p) => p.name === input.areaName);
     if (preset) {
       fields.push('area_center_lat = ?', 'area_center_lng = ?');
       values.push(preset.lat, preset.lng);
+      if (input.areaRadiusM === undefined) {
+        fields.push('area_radius_m = ?');
+        values.push(preset.radius_m);
+      }
     }
   }
   if (fields.length === 0) return c.json({ error: 'Nothing to update' }, 400);
