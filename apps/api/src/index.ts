@@ -23,6 +23,7 @@ app.use(
         origin === 'capacitor://localhost' ||
         origin === 'ionic://localhost' ||
         origin === 'https://hitman.pages.dev' ||
+        origin === 'https://hitman-519.pages.dev' ||
         origin === 'https://hitman.jacoblevy.co.uk' ||
         origin.endsWith('.hitman.pages.dev')
       ) {
