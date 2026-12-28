@@ -8,7 +8,7 @@ Each day, players inside the configured play area are assigned roles. Hunters tr
 
 - **Web app:** https://hitman.jacoblevy.co.uk/
 - **Pages mirror:** https://hitman-519.pages.dev/
-- **API health:** https://hitman.jacobelilevy.workers.dev/api/health
+- **API health:** https://hitman.jacoblevy.co.uk/api/health
 - **Releases:** https://github.com/oliverinhalo/Hitman/releases
 
 The custom domain is served by a Cloudflare Worker that serves both the API and the built frontend. Cloudflare Pages receives a mirror deployment on every successful `main` deployment.

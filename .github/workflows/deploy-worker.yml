@@ -71,4 +71,4 @@ jobs:
       - name: Verify live API
         run: |
           curl --fail --silent --show-error \
-            https://hitman.jacobelilevy.workers.dev/api/health
+            https://hitman.jacoblevy.co.uk/api/health
